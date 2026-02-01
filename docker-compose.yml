@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build: ./auth_service
+    ports:
+      - "5001:5001"
+    environment:
+      - FLASK_ENV=development
+      - JWT_SECRET_KEY=super-secret-auth-key-change-in-prod
+      - DATABASE_URL=sqlite:///auth.db
+    volumes:
+      - auth-db:/app/auth.db
+    networks:
+      - forum-net
+
+  forum-service:
+    build: ./forum_service
+    ports:
+      - "5002:5002"
+    environment:
+      - FLASK_ENV=development
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - DATABASE_URL=sqlite:///forum.db
+    depends_on:
+      - auth-service
+    volumes:
+      - forum-db:/app/forum.db
+    networks:
+      - forum-net
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+    depends_on:
+      - auth-service
+      - forum-service
+    networks:
+      - forum-net
+
+networks:
+  forum-net:
+    driver: bridge
+
+volumes:
+  auth-db:
+  forum-db:

@@ -1,0 +1,374 @@
+{
+	"info": {
+		"_postman_id": "dfc4e5fd-08f9-4c62-8ab5-af93278524b9",
+		"name": "Testov API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "check_gateway",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{gateway_url}}/health",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "status_service",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{gateway_url}}/services/status",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"services",
+						"status"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "reg",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"testuser7\",\r\n  \"password\": \"123456\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{gateway_url}}/auth/register",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"auth",
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "auth",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"console.log(\"=== Проверка ответа авторизации ===\");\r",
+							"console.log(\"Статус код:\", pm.response.code);\r",
+							"\r",
+							"\r",
+							"if (pm.response.code !== 200) {\r",
+							"    console.log(\" Ошибка: статус не 200\");\r",
+							"    pm.test(\" Ожидался статус 200\", function () {\r",
+							"        pm.expect(pm.response.code).to.equal(200);\r",
+							"    });\r",
+							"    return;\r",
+							"}\r",
+							"\r",
+							"let response;\r",
+							"try {\r",
+							"    response = pm.response.json();\r",
+							"    console.log(\"Тело ответа:\", response);\r",
+							"} catch (e) {\r",
+							"    console.log(\" Не удалось распарсить JSON:\", e.message);\r",
+							"    pm.test(\" Ответ должен быть в формате JSON\", function () {\r",
+							"        pm.expect.fail(\"Не удалось распарсить JSON\");\r",
+							"    });\r",
+							"    return;\r",
+							"}\r",
+							"\r",
+							"\r",
+							"const accessToken = response.access_token;\r",
+							"\r",
+							"if (accessToken) {\r",
+							"    pm.collectionVariables.set(\"access_token\", accessToken);\r",
+							"    console.log(`access_token успешно сохранён: ${accessToken.substring(0, 20)}...`);\r",
+							"\r",
+							"    // Успешный тест\r",
+							"    pm.test(\"Авторизация успешна\", function () {\r",
+							"        pm.expect(accessToken).to.be.a('string');\r",
+							"        pm.expect(accessToken.length).to.be.greaterThan(10);\r",
+							"    });\r",
+							"} else {\r",
+							"    console.log(\"Поле access_token отсутствует в ответе\");\r",
+							"    console.log(\"Доступные ключи:\", Object.keys(response));\r",
+							"    \r",
+							"    pm.test(\"access_token не найден\", function () {\r",
+							"        pm.expect(response).to.have.property('access_token');\r",
+							"    });\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"testuser7\",\r\n  \"password\": \"123456\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{gateway_url}}/auth/login",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get_topics",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{gateway_url}}/api/topics",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"api",
+						"topics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "create_topic",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"title\": \"Новая тема из Postman\",\r\n  \"content\": \"Это мой первый пост через Postman!\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{gateway_url}}/api/topics",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"api",
+						"topics"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get_comment",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{gateway_url}}/api/topics/1/comments",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"api",
+						"topics",
+						"1",
+						"comments"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "add_comment",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"content\": \"Ещё один комментарий через Postman!\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{gateway_url}}/api/topics/1/comments",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"api",
+						"topics",
+						"1",
+						"comments"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update_comment",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"content\": \"Исправленный текст комментария\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{gateway_url}}/api/topics/1/comments/4",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"api",
+						"topics",
+						"1",
+						"comments",
+						"4"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "del_comment",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{gateway_url}}/api/topics/1/comments/1",
+					"host": [
+						"{{gateway_url}}"
+					],
+					"path": [
+						"api",
+						"topics",
+						"1",
+						"comments",
+						"1"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "gateway_url",
+			"value": "http://localhost:5000",
+			"type": "default"
+		},
+		{
+			"key": "auth_service",
+			"value": "http://auth-service:5001",
+			"type": "default"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "default"
+		}
+	]
+}
